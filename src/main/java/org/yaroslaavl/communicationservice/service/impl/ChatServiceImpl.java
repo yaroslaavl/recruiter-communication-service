@@ -23,6 +23,7 @@ import org.yaroslaavl.communicationservice.feignClient.dto.ApplicationChatInfo;
 import org.yaroslaavl.communicationservice.mapper.ChatMapper;
 import org.yaroslaavl.communicationservice.service.ChatService;
 import org.yaroslaavl.communicationservice.service.SecurityContextService;
+import org.yaroslaavl.communicationservice.service.outbox.DomainEventPublisher;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -46,7 +47,7 @@ public class ChatServiceImpl implements ChatService {
     private final ChatParticipantRepository chatParticipantRepository;
     private final ChatRepository chatRepository;
     private final ChatMapper mapper;
-    private final CommunicationEventPublisher publisher;
+    private final DomainEventPublisher publisher;
 
     @Override
     @Transactional
@@ -55,7 +56,7 @@ public class ChatServiceImpl implements ChatService {
 
         if (isOpenedForChatting) {
             chatCreator(candidateId, applicationId);
-            publisher.publishCommunicationEvent(CommunicationEventPublisher.startChat(candidateId, securityContextService.getAuthenticatedUserInfo(FULL_NAME)));
+            publisher.saveEvent(CommunicationEventPublisher.startChat(candidateId, securityContextService.getAuthenticatedUserInfo(FULL_NAME)));
             log.info("The chat has been created");
         }
     }

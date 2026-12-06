@@ -1,14 +1,45 @@
+server:
+  port: 8084
+
 spring:
-  cloud:
-    consul:
-      host: localhost
-      port: 8500
-      discovery:
-        enabled: true
-      config:
-        enabled: true
-        format: yaml
-  config:
-    import: 'consul:'
   application:
     name: communication-service
+  flyway:
+    enabled: true
+    create-schemas: true
+    baseline-on-migrate: true
+    default-schema: communication_data
+    locations: classpath:db/migration
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+      database-platform: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: communication_data
+
+rabbitmq:
+  communication:
+    exchange: communication-exchange
+    queues:
+      start:
+        name: communication-queue
+        routing-key: communication-routing-key
+        arguments:
+          x-dead-letter-exchange: communication-dlx-exchange
+          x-dead-letter-routing-key: communication-dlq-routing-key
+          x-message-ttl: 60000
+          x-max-length: 1000
+      dead-letter:
+        queue:
+          name: communication-dlq
+
+keycloak:
+  communication-service:
+    realm: recruiter-app
+    client_id: ${KEYCLOAK_COMMUNICATION_CLIENT_ID:communication-service}
+    client_secret: ${KEYCLOAK_COMMUNICATION_CLIENT_SECRET}
+    urls:
+      token: ${KEYCLOAK_TOKEN_URL:http://localhost:9090/realms/recruiter-app/protocol/openid-connect/token}

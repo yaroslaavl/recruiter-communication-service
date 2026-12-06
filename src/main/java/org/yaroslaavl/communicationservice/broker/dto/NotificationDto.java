@@ -1,4 +1,4 @@
-package org.yaroslaavl.communicationservice.broker;
+package org.yaroslaavl.communicationservice.broker.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;

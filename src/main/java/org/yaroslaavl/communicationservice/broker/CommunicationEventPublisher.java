@@ -5,6 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.yaroslaavl.communicationservice.broker.dto.EventDto;
+import org.yaroslaavl.communicationservice.broker.dto.NotificationDto;
 
 import java.util.Map;
 
@@ -21,9 +23,9 @@ public class CommunicationEventPublisher {
     @Value("${rabbitmq.communication.queues.start.routing-key}")
     public String routingKey;
 
-    public void publishCommunicationEvent(NotificationDto notificationDto) {
-        log.info("Publishing communication event for notification {}", notificationDto);
-        rabbitTemplate.convertAndSend(exchange, routingKey, notificationDto);
+    public void publishCommunicationEvent(EventDto event) {
+        log.info("Publishing communication event for notification {}", event);
+        rabbitTemplate.convertAndSend(exchange, routingKey, event);
     }
 
     public static NotificationDto startChat(String candidateId, String fullName) {

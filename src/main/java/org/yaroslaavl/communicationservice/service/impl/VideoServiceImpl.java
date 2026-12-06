@@ -12,6 +12,7 @@ import org.yaroslaavl.communicationservice.database.repository.VideoRepository;
 import org.yaroslaavl.communicationservice.dto.VideoResponseDto;
 import org.yaroslaavl.communicationservice.service.SecurityContextService;
 import org.yaroslaavl.communicationservice.service.VideoService;
+import org.yaroslaavl.communicationservice.service.outbox.DomainEventPublisher;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -26,7 +27,7 @@ public class VideoServiceImpl implements VideoService {
 
     private final SecurityContextService securityContextService;
     private final VideoRepository videoRepository;
-    private final CommunicationEventPublisher publisher;
+    private final DomainEventPublisher publisher;
 
     private static final Long VIDEO_PIN_LIFE_SPAN = 30L;
 
@@ -46,7 +47,7 @@ public class VideoServiceImpl implements VideoService {
 
         videoRepository.save(video);
 
-        publisher.publishCommunicationEvent(CommunicationEventPublisher.videoPin(candidateId, securityContextService.getAuthenticatedUserInfo(FULL_NAME)));
+        publisher.saveEvent(CommunicationEventPublisher.videoPin(candidateId, securityContextService.getAuthenticatedUserInfo(FULL_NAME)));
     }
 
     @Override
