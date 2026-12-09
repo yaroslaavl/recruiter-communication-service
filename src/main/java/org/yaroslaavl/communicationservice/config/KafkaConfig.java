@@ -11,6 +11,9 @@ import java.util.Map;
 @Configuration
 public class KafkaConfig {
 
+    @Value("${kafka.topics.chat-creation-result}")
+    private String chatCreationResultTopic;
+
     @Value("${kafka.topics.notification}")
     private String notificationTopic;
 
@@ -28,4 +31,12 @@ public class KafkaConfig {
                 .configs(Map.of("min.insync.replicas", String.valueOf(1)))
                 .build();
     }
-}
+
+    @Bean
+    NewTopic createChatCreationResultTopic() {
+        return TopicBuilder.name(chatCreationResultTopic)
+                .replicas(numberOfReplicas)
+                .partitions(numberOfPartitions)
+                .configs(Map.of("min.insync.replicas", String.valueOf(1)))
+                .build();
+    }}

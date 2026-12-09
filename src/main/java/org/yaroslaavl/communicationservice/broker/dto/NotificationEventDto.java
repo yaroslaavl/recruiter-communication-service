@@ -1,0 +1,8 @@
+package org.yaroslaavl.communicationservice.broker.dto;
+
+import java.util.UUID;
+
+public record NotificationEventDto(
+        UUID eventID,
+        NotificationDto notification
+) { }

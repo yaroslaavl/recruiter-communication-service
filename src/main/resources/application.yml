@@ -25,6 +25,8 @@ kafka:
   partitions: ${KAFKA_PARTITIONS}
   topics:
     notification: communication-notification-created-event
+    communication: communication-chat-created-event
+    chat-creation-result: communication-chat-creation-result-event
 
 keycloak:
   communication-service:

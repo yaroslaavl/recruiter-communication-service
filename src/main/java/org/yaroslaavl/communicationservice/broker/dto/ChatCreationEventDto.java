@@ -2,7 +2,7 @@ package org.yaroslaavl.communicationservice.broker.dto;
 
 import java.util.UUID;
 
-public record EventDto(
+public record ChatCreationEventDto(
         UUID eventID,
-        NotificationDto notification
+        ChatCreationRequested chatCreationRequested
 ) { }

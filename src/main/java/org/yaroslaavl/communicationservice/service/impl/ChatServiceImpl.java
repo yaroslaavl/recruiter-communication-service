@@ -29,7 +29,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static org.yaroslaavl.communicationservice.service.impl.SecurityContextServiceImpl.FULL_NAME;
 import static org.yaroslaavl.communicationservice.service.impl.SecurityContextServiceImpl.SUB;
 
 @Slf4j
@@ -51,14 +50,11 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     @Transactional
-    public void createChat(String candidateId, UUID applicationId) {
-        boolean isOpenedForChatting = recruitingFeignClient.isOpenedChatting(applicationId);
+    public void createChat(String candidateId, String recruiterId, UUID applicationId, String fullName) {
 
-        if (isOpenedForChatting) {
-            chatCreator(candidateId, applicationId);
-            publisher.saveEvent(CommunicationEventPublisher.startChat(candidateId, securityContextService.getAuthenticatedUserInfo(FULL_NAME)));
-            log.info("The chat has been created");
-        }
+        chatCreator(candidateId, recruiterId, applicationId);
+        publisher.saveEvent(CommunicationEventPublisher.startChat(candidateId, fullName));
+        log.info("The chat has been created");
     }
 
     @Override
@@ -73,7 +69,7 @@ public class ChatServiceImpl implements ChatService {
 
         ChatMessageResponseDto chatMessageResponseDto = messageCreator(chat, content, Boolean.FALSE, senderId);
 
-        String recipientId = chat.getParticipants()
+        chat.getParticipants()
                 .stream()
                 .map(ChatParticipant::getUserId)
                 .filter(id -> !id.equals(senderId))
@@ -134,7 +130,7 @@ public class ChatServiceImpl implements ChatService {
         }
     }
 
-    private void chatCreator(String candidateId, UUID applicationId) {
+    private void chatCreator(String candidateId, String recruiterId, UUID applicationId) {
         Chat chat = new Chat();
         chat.setApplicationId(applicationId);
         chat.setCreatedAt(LocalDateTime.now());
@@ -142,7 +138,7 @@ public class ChatServiceImpl implements ChatService {
 
         chatParticipantRepository.saveAllAndFlush(
                 List.of(newParticipant(createdChat, candidateId),
-                        newParticipant(createdChat, securityContextService.getAuthenticatedUserInfo(SUB))));
+                        newParticipant(createdChat, recruiterId)));
 
         ChatMessageResponseDto chatMessageResponseDto = messageCreator(chat, SYSTEM_MESSAGE, Boolean.TRUE, null);
         chatMessageRepository.saveAndFlush(mapper.toEntity(chatMessageResponseDto));
