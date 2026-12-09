@@ -27,7 +27,7 @@ public class OutboxProcessor {
                     NotificationDto.class
             );
 
-            publisher.publishCommunicationEvent(
+            publisher.publishCommunicationChatEvent(
                     new EventDto(event.eventID(), notification)
             );
 
