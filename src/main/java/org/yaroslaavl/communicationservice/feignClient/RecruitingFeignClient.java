@@ -13,9 +13,6 @@ import java.util.UUID;
 @FeignClient(name = "recruiting-service", path = "/api/v1", configuration = FeignConfig.class)
 public interface RecruitingFeignClient {
 
-    @GetMapping("/applications/chat-open")
-    boolean isOpenedChatting(@RequestParam("applicationId") UUID applicationId);
-
     @GetMapping("/applications/chat-previews")
     List<ApplicationChatInfo> getPreviewApplications(@RequestParam("applicationIds") Set<UUID> applicationIds);
 }

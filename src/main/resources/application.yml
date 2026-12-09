@@ -20,21 +20,13 @@ spring:
       hibernate:
         default_schema: communication_data
 
-rabbitmq:
-  communication:
-    exchange: communication-exchange
-    queues:
-      start:
-        name: communication-queue
-        routing-key: communication-routing-key
-        arguments:
-          x-dead-letter-exchange: communication-dlx-exchange
-          x-dead-letter-routing-key: communication-dlq-routing-key
-          x-message-ttl: 60000
-          x-max-length: 1000
-      dead-letter:
-        queue:
-          name: communication-dlq
+kafka:
+  replicas: ${KAFKA_REPLICAS}
+  partitions: ${KAFKA_PARTITIONS}
+  topics:
+    notification: communication-notification-created-event
+    communication: communication-chat-created-event
+    chat-creation-result: communication-chat-creation-result-event
 
 keycloak:
   communication-service:

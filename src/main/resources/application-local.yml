@@ -1,0 +1,44 @@
+spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    stomp: ${RABBITMQ_STOMP_PORT:61613}
+    username: admin
+    password: password
+    virtual-host: ${RABBITMQ_VIRTUAL_HOST:/}
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:9090/realms/recruiter-app}
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/recruiter-app
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9094
+    producer:
+      acks: all
+      retries: 10
+      properties:
+        enable:
+          idempotence: true
+        spring.json.type.mapping: communication-notification:org.yaroslaavl.communicationservice.broker.dto.NotificationEventDto,communication-notification-payload:org.yaroslaavl.communicationservice.broker.dto.NotificationDto,chat-creation-event:org.yaroslaavl.communicationservice.broker.dto.ChatCreationEventDto,chat-creation-request:org.yaroslaavl.communicationservice.broker.dto.ChatCreationRequested,chat-creation-result:org.yaroslaavl.communicationservice.broker.dto.ChatCreationResultEventDto
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: communication-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.type.mapping: communication-notification:org.yaroslaavl.communicationservice.broker.dto.NotificationEventDto,communication-notification-payload:org.yaroslaavl.communicationservice.broker.dto.NotificationDto,chat-creation-event:org.yaroslaavl.communicationservice.broker.dto.ChatCreationEventDto,chat-creation-request:org.yaroslaavl.communicationservice.broker.dto.ChatCreationRequested,chat-creation-result:org.yaroslaavl.communicationservice.broker.dto.ChatCreationResultEventDto
+        spring.json.trusted.packages: org.yaroslaavl.communicationservice.broker.dto

@@ -1,7 +1,7 @@
 package org.yaroslaavl.communicationservice.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -15,6 +15,7 @@ import org.yaroslaavl.communicationservice.config.converter.KeyCloakAuthenticati
 import java.util.Collection;
 
 @Configuration
+@EnableScheduling
 public class SecurityConfig {
 
     @Bean

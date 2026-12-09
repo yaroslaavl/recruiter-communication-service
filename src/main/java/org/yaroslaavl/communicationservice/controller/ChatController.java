@@ -18,14 +18,6 @@ public class ChatController {
 
     private final ChatService chatService;
 
-    @PostMapping("/{applicationId}/create")
-    @PreAuthorize("hasRole('VERIFIED_RECRUITER')")
-    public ResponseEntity<Void> createChat(@PathVariable("applicationId") UUID applicationId,
-                                           @RequestParam("candidateId") String candidateId) {
-        chatService.createChat(candidateId, applicationId);
-        return ResponseEntity.noContent().build();
-    }
-
     @GetMapping("/mine")
     @PreAuthorize("hasRole('VERIFIED_CANDIDATE')")
     public ResponseEntity<List<ChatResponseDto>> getChats() {

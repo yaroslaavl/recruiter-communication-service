@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface ChatService {
 
-    void createChat(String candidateId, UUID applicationId);
+    void createChat(String candidateId, String recruiterId, UUID applicationId, String fullName);
 
     void sendMessage(UUID chatId, String content, String senderId);
 
