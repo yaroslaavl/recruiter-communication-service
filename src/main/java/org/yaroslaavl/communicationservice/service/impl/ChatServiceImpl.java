@@ -24,6 +24,7 @@ import org.yaroslaavl.communicationservice.mapper.ChatMapper;
 import org.yaroslaavl.communicationservice.service.ChatService;
 import org.yaroslaavl.communicationservice.service.SecurityContextService;
 import org.yaroslaavl.communicationservice.service.outbox.DomainEventPublisher;
+import org.yaroslaavl.communicationservice.util.NotificationStore;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -53,7 +54,7 @@ public class ChatServiceImpl implements ChatService {
     public void createChat(String candidateId, String recruiterId, UUID applicationId, String fullName) {
 
         chatCreator(candidateId, recruiterId, applicationId);
-        publisher.saveEvent(CommunicationEventPublisher.startChat(candidateId, fullName));
+        publisher.saveEvent(NotificationStore.startChat(candidateId, fullName));
         log.info("The chat has been created");
     }
 
