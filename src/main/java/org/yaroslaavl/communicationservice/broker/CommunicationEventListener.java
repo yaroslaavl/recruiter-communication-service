@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import org.yaroslaavl.communicationservice.broker.dto.ChatCreationEventDto;
+import org.yaroslaavl.eventcontract.avro.ChatCreationEvent;
 import org.yaroslaavl.communicationservice.service.ChatService;
 
 import java.util.UUID;
@@ -19,30 +19,31 @@ public class CommunicationEventListener {
     private final ChatCreationResultPublisher resultPublisher;
 
     @KafkaListener(topics = "${kafka.topics.communication}")
-    public void handleChatCreation(ChatCreationEventDto event) {
-        UUID applicationId = event.chatCreationRequested().applicationId();
+    public void handleChatCreation(ChatCreationEvent event) {
+        UUID applicationId = UUID.fromString(event.getChatCreationRequested().getApplicationId());
+        UUID eventId = UUID.fromString(event.getEventID());
 
         if (chatService.checkChatExist(applicationId)) {
-            resultPublisher.publish(event.eventID(), true);
+            resultPublisher.publish(eventId, true);
             return;
         }
 
         try {
             chatService.createChat(
-                    event.chatCreationRequested().candidateId(),
-                    event.chatCreationRequested().recruiterId(),
+                    event.getChatCreationRequested().getCandidateId(),
+                    event.getChatCreationRequested().getRecruiterId(),
                     applicationId,
-                    event.chatCreationRequested().fullName());
+                    event.getChatCreationRequested().getFullName());
         } catch (DataIntegrityViolationException e) {
             log.error("Failed to create chat for application {}", applicationId, e);
-            resultPublisher.publish(event.eventID(), chatService.checkChatExist(applicationId));
+            resultPublisher.publish(eventId, chatService.checkChatExist(applicationId));
             return;
         } catch (Exception e) {
             log.error("Failed to create chat for application {}", applicationId, e);
-            resultPublisher.publish(event.eventID(), false);
+            resultPublisher.publish(eventId, false);
             return;
         }
 
-        resultPublisher.publish(event.eventID(), true);
+        resultPublisher.publish(eventId, true);
     }
 }

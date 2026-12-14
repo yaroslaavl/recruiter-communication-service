@@ -2,10 +2,8 @@ package org.yaroslaavl.communicationservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.yaroslaavl.communicationservice.broker.CommunicationEventPublisher;
 import org.yaroslaavl.communicationservice.database.entity.Video;
 import org.yaroslaavl.communicationservice.database.entity.enums.CallStatus;
 import org.yaroslaavl.communicationservice.database.repository.VideoRepository;
@@ -13,6 +11,7 @@ import org.yaroslaavl.communicationservice.dto.VideoResponseDto;
 import org.yaroslaavl.communicationservice.service.SecurityContextService;
 import org.yaroslaavl.communicationservice.service.VideoService;
 import org.yaroslaavl.communicationservice.service.outbox.DomainEventPublisher;
+import org.yaroslaavl.communicationservice.util.NotificationStore;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -47,7 +46,7 @@ public class VideoServiceImpl implements VideoService {
 
         videoRepository.save(video);
 
-        publisher.saveEvent(CommunicationEventPublisher.videoPin(candidateId, securityContextService.getAuthenticatedUserInfo(FULL_NAME)));
+        publisher.saveEvent(NotificationStore.videoPin(candidateId, securityContextService.getAuthenticatedUserInfo(FULL_NAME)));
     }
 
     @Override

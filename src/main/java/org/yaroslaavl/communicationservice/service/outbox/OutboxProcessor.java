@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.yaroslaavl.communicationservice.broker.CommunicationEventPublisher;
-import org.yaroslaavl.communicationservice.broker.dto.NotificationEventDto;
-import org.yaroslaavl.communicationservice.broker.dto.NotificationDto;
+import org.yaroslaavl.eventcontract.avro.NotificationEvent;
+import org.yaroslaavl.eventcontract.avro.Notification;
 import org.yaroslaavl.communicationservice.database.repository.OutboxRepository;
 
 @Service
@@ -24,11 +24,14 @@ public class OutboxProcessor {
         try {
             var notification = objectMapper.readValue(
                     event.payload(),
-                    NotificationDto.class
+                    Notification.class
             );
 
             publisher.publishCommunicationChatEvent(
-                    new NotificationEventDto(event.eventID(), notification)
+                    NotificationEvent.newBuilder()
+                            .setEventID(event.eventID().toString())
+                            .setNotification(notification)
+                            .build()
             );
 
             repository.deleteById(event.eventID());
